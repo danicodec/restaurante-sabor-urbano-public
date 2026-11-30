@@ -6,6 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "pedidos")
@@ -44,6 +45,7 @@ public class Pedido {
 
     // --- RELACIÓN CON DETALLES (COMPOSICIÓN) ---
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore 
     @Builder.Default
     private List<DetallePedido> detalles = new ArrayList<>();
 

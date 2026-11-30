@@ -5,6 +5,7 @@ import com.saborurbano.restaurante.service.PedidoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.saborurbano.restaurante.dto.PedidoRequest;
 
 import java.util.List;
 
@@ -29,9 +30,10 @@ public class PedidoController {
 
     // POST: Crear un nuevo pedido (HU04)
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody Pedido pedido) {
+    public ResponseEntity<?> crear(@RequestBody PedidoRequest request) {
         try {
-            Pedido nuevoPedido = pedidoService.crearPedido(pedido);
+            // Convertimos el DTO a Entidad manualmente en el servicio
+            Pedido nuevoPedido = pedidoService.crearPedidoDesdeDTO(request);
             return ResponseEntity.ok(nuevoPedido);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());

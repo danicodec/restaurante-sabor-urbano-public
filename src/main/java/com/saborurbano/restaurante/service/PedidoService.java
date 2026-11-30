@@ -10,6 +10,7 @@ import com.saborurbano.restaurante.repository.ProductoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.saborurbano.restaurante.dto.PedidoRequest;
 
 import java.util.List;
 
@@ -37,6 +38,14 @@ public class PedidoService {
     // --- MÉTODO PRINCIPAL: Crear un pedido (HU04) ---
     @Transactional
     public Pedido crearPedido(Pedido pedido) {
+        // --- LÍNEAS DE DEPURACIÓN ---
+        System.out.println("==================================================");
+        System.out.println(">>> DEPURACIÓN: RECIBIENDO PEDIDO");
+        System.out.println(">>> Número de pedido: " + pedido.getNumeroPedido());
+        System.out.println(">>> Cliente: " + (pedido.getCliente() != null ? pedido.getCliente().getId() : "NULL"));
+        System.out.println(">>> Cantidad de detalles: " + (pedido.getDetalles() != null ? pedido.getDetalles().size() : "NULL"));
+        System.out.println("==================================================");
+
         // 1. Validar RN1: El pedido debe tener al menos un detalle
         if (pedido.getDetalles() == null || pedido.getDetalles().isEmpty()) {
             throw new RuntimeException("RN1: El pedido debe tener al menos un producto");
@@ -106,5 +115,44 @@ public class PedidoService {
     public void eliminar(Long id) {
         Pedido pedido = buscarPorId(id);
         pedidoRepository.delete(pedido);
+    }
+
+    @Transactional
+    public Pedido crearPedidoDesdeDTO(PedidoRequest request) {
+        // 1. Crear el objeto Pedido
+        Pedido pedido = new Pedido();
+        pedido.setNumeroPedido(request.getNumeroPedido());
+
+        // 2. Asignar el cliente
+        Cliente clienteReal = clienteRepository.findById(request.getClienteId())
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        pedido.setCliente(clienteReal);
+
+        // 3. Reconstruir la lista de detalles
+        List<DetallePedido> detallesReales = new java.util.ArrayList<>();
+        
+        for (PedidoRequest.DetalleRequest detReq : request.getDetalles()) {
+            Producto producto = productoRepository.findById(detReq.getProductoId())
+                    .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+            if (!producto.getDisponible()) {
+                throw new RuntimeException("RN3: El producto no está disponible");
+            }
+
+            DetallePedido detalle = new DetallePedido();
+            detalle.setProducto(producto);
+            detalle.setCantidad(detReq.getCantidad());
+            detalle.setPrecioUnitario(producto.getPrecio());
+            detalle.calcularSubtotal();
+            detalle.setPedido(pedido);
+            
+            detallesReales.add(detalle);
+        }
+
+        pedido.setDetalles(detallesReales);
+        pedido.calcularTotal();
+
+        // 4. Guardar
+        return pedidoRepository.save(pedido);
     }
 }

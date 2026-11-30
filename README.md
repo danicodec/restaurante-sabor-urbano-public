@@ -29,18 +29,34 @@ Este proyecto es una aplicación web fullstack desarrollada para el **Laboratori
 *   MySQL Server
 
 ### Pasos
-1.  Clona el repositorio:
-    ```bash
-    git clone https://github.com/danicodec/restaurante-sabor-urbano-public.git
-    cd restaurante-sabor-urbano
 
-2.Configura la base de datos en MySQL (crea la base de datos y el usuario saborurbano).
+1. **Clona el repositorio:**
+   
+   ```bash
+   git clone https://github.com/danicodec/restaurante-sabor-urbano-public.git
+   cd restaurante-sabor-urbano
+
+2. **Configura la base de datos en MySQL**
+
+   Instalar MySQL (solo la primera vez en un IDE nuevo):
+   ```bash
+   sudo apt update && sudo apt install mysql-server -y
+    ```
+   Arrancar MySQL:
+   ```bash
+   sudo service mysql start
+    ```
+   Crear el usuario y la base de datos (solo la primera vez):
+    ```bash
+   sudo mysql -e "CREATE USER 'saborurbano'@'localhost' IDENTIFIED BY 'saborurbano123'; GRANT ALL PRIVILEGES ON *.* TO 'saborurbano'@'localhost'; FLUSH PRIVILEGES;"
+    ```
 
 3. Verifica el archivo src/main/resources/application.properties con las credenciales.
 
 4. Ejecuta la aplicación:
-bash
 
-mvn spring-boot:run
-
+   ```bash
+   mvn spring-boot:run
+   ```
+   
 5. Abre tu navegador en http://localhost:8080

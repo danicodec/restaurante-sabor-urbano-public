@@ -109,7 +109,7 @@ function eliminarDelCarrito(index) {
     actualizarTablaCarrito();
 }
 
-// --- REGISTRAR PEDIDO ---
+// --- REGISTRAR PEDIDO (ACTUALIZADO PARA EL DTO) ---
 function registrarPedido() {
     const numeroPedido = document.getElementById('numeroPedido').value;
     const clienteId = document.getElementById('clienteId').value;
@@ -123,12 +123,12 @@ function registrarPedido() {
         return;
     }
 
-    // Estructura limpia para enviar al backend
+    // ESTRUCTURA PARA EL NUEVO DTO (PedidoRequest)
     const pedidoData = {
         numeroPedido: numeroPedido,
-        cliente: { id: parseInt(clienteId) },
+        clienteId: parseInt(clienteId), // Ahora es un Long directo
         detalles: carrito.map(item => ({
-            producto: { id: item.producto.id },
+            productoId: item.producto.id, // Ahora es un Long directo
             cantidad: item.cantidad,
             precioUnitario: item.precioUnitario
         }))
@@ -146,7 +146,6 @@ function registrarPedido() {
             document.getElementById('numeroPedido').value = '';
             listarPedidos();
         } else {
-            // Si falla, mostramos el error exacto del servidor
             const errorMsg = await res.text();
             alert('Error del servidor: ' + errorMsg);
         }
