@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sabor Urbano - Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .cart-table { max-height: 300px; overflow-y: auto; }
+        .total-box { background: #f8f9fa; border-radius: 10px; padding: 15px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="bi bi-shop"></i> Sabor Urbano</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/categorias">Categorías</a></li>
+                <li class="nav-item"><a class="nav-link" href="/productos">Productos</a></li>
+                <li class="nav-item"><a class="nav-link" href="/clientes">Clientes</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/pedidos">Pedidos</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Registrar Nuevo Pedido</h2>
+
+    <!-- Formulario de Cabecera -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Número de Pedido</label>
+                    <input type="text" class="form-control" id="numeroPedido" placeholder="Ej: PED-001" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Cliente</label>
+                    <select class="form-select" id="clienteId" required>
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Fecha</label>
+                    <input type="text" class="form-control" id="fecha" readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de Productos -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Agregar Producto</h5>
+            <div class="row align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Producto</label>
+                    <select class="form-select" id="productoSelect">
+                        <option value="">Seleccione un producto</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" class="form-control" id="cantidad" value="1" min="1">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" onclick="agregarAlCarrito()">
+                        <i class="bi bi-plus-circle"></i> Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla del Carrito -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Detalle del Pedido</h5>
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio Unitario</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="carritoBody">
+                    <tr><td colspan="5" class="text-center text-muted">No hay productos en el pedido</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="total-box d-flex justify-content-end">
+                <h4>Total: <span id="totalPedido" class="text-success">$0.00</span></h4>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                <button class="btn btn-primary btn-lg" onclick="registrarPedido()">
+                    <i class="bi bi-check-circle"></i> Registrar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Pedidos Registrados -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Pedidos Registrados</h5>
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>N° Pedido</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPedidos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para cambiar estado -->
+<div class="modal fade" id="modalEstado" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">Cambiar Estado del Pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pedidoEstadoId">
+                <label class="form-label">Nuevo Estado</label>
+                <select class="form-select" id="nuevoEstado">
+                    <option value="PENDIENTE">Pendiente</option>
+                    <option value="EN_PREPARACION">En Preparación</option>
+                    <option value="LISTO">Listo</option>
+                    <option value="ENTREGADO">Entregado</option>
+                    <option value="CANCELADO">Cancelado</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" onclick="actualizarEstado()">Actualizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/pedidos.js"></script>
+</body>
+</html>
