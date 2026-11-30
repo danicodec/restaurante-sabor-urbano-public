@@ -4,15 +4,15 @@ Este proyecto es una aplicación web fullstack desarrollada para el **Laboratori
 
 ## 👥 Integrantes
 *   Josue Daniel Ramirez
-*   Cristian
-*   Dahiana
+*   Cristian Alejandro Restrepo Castro
+*   Dahiana Noreña Gómez
 
 
 ## 🛠️ Tecnologías Utilizadas
 *   **Backend:** Java 21, Spring Boot 3.2.5, Spring MVC, Spring Data JPA, Hibernate.
 *   **Frontend:** HTML5, CSS3, JavaScript (Fetch API), Bootstrap 5.
 *   **Base de Datos:** MySQL 8.0.
-*   **Herramientas:** Maven, Git, GitHub, VS Code.
+*   **Herramientas:** Maven, Git, GitHub, VS Code, IntelliJ IDEA.
 
 ## 📋 Características Principales
 *   **CRUD Completo:** Gestión de Categorías, Productos y Clientes.
